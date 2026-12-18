@@ -147,6 +147,7 @@ h1,h2,h3{font-family:var(--display);font-weight:500;line-height:.98;letter-spaci
 .marquee{background:var(--marinho);color:#fff;overflow:hidden;padding:1rem 0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.3rem,2.6vw,2rem);border-block:1px solid rgba(255,255,255,.12)}
 .marquee-trilho{display:flex;width:max-content}
 .marquee span{white-space:nowrap}
+.marquee .mq-sep{display:inline-block;width:.92em;height:.72em;margin:0 .18em;vertical-align:-.06em;opacity:.92}
 
 /* ===== filmstrip ===== */
 .filme{background:var(--noite);color:#fff;position:relative;overflow:hidden}
@@ -274,7 +275,6 @@ address{font-style:normal;font-weight:500;color:#fff}
 .rodape .meandro{margin:0 auto}
 .rodape-nome{font-family:var(--display);font-weight:500;font-size:clamp(6rem,23vw,21rem);line-height:.8;letter-spacing:.03em;text-transform:uppercase;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.28);margin:1.4rem 0 1rem}
 .rodape-linha{color:rgba(255,255,255,.8)}
-.previa{margin-top:1rem;font-size:.8rem;color:rgba(255,255,255,.5)}
 
 .flutuante{position:fixed;right:1.1rem;bottom:1.1rem;z-index:75;display:flex;align-items:center;gap:.45rem;background:var(--brasa);color:var(--noite);text-decoration:none;font-weight:800;
   padding:.85rem 1.3rem;border-radius:999px;box-shadow:0 14px 32px rgba(0,0,0,.4);transition:transform .3s var(--ease)}

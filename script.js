@@ -133,7 +133,7 @@ if (animar) {
   });
 
   /* ---------- textos de apoio ---------- */
-  ScrollTrigger.batch('.secao-sub,.abas,.aviso-conceito,.preco-box,.historia-texto p,.checklist li,.faq details,.visite-info .status-grande,.visite-info .horarios,.visite-info address,.visite-info .hero-ctas,.aval-nota,.depoimentos,.rodape-linha,.previa', {
+  ScrollTrigger.batch('.secao-sub,.abas,.aviso-conceito,.preco-box,.historia-texto p,.checklist li,.faq details,.visite-info .status-grande,.visite-info .horarios,.visite-info address,.visite-info .hero-ctas,.aval-nota,.depoimentos,.rodape-linha', {
     start: 'top 92%', once: true,
     onEnter: els => gsap.from(els, { opacity: 0, y: 30, duration: 1, stagger: .09, ease: 'power3.out', clearProps: 'transform' })
   });
