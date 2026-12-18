@@ -247,12 +247,15 @@ const CARDAPIO = {
     ['Salmão ao molho de maracujá', 'Assinatura da casa aos fins de semana.', 'fim de semana'],
     ['Moqueca de peixe com camarão', 'Panela caprichada de sábado e domingo.', 'fim de semana'],
     ['Bacalhau', 'Em preparos variados na linha do buffet.', 'fim de semana'],
-    ['Camarão', 'Coxinha de camarão com catupiry citada nas avaliações.', 'fim de semana'],
+    ['Casquinha de siri', 'A queridinha do domingo, citada nas avaliações.', 'domingo'],
+    ['Camarão ao vinho', 'Clássico da linha de frutos do mar da casa.', 'fim de semana'],
+    ['Coxinha de camarão com catupiry', 'Citada pelo nome por quem almoça aqui.', 'queridinho'],
     ['Salada de batata com bacalhau', 'Fria, fresca e procurada pelo nome.', 'queridinho'],
   ],
   saladas: [
     ['Linha de saladas frescas', 'Folhas, legumes e molhos montados na hora.', 'fresco'],
     ['Pratos frios', 'Variedade fria pra abrir o almoço leve.', 'fresco'],
+    ['Mesa de frios de domingo', 'A mesa completa que abre o almoço de domingo.', 'domingo'],
     ['Frutas da estação', 'Pra equilibrar o prato — ou repetir sem culpa.', 'fresco'],
     ['Salada refrescante', 'A queridinha da linha fria, com placa própria no buffet.', 'queridinho'],
     ['Opções vegetarianas', 'Proteína vegetal e acompanhamentos completos.', 'vegano'],
@@ -265,13 +268,13 @@ const CARDAPIO = {
     ['Sorvetes e picolés', 'O final gelado que a criançada pede.', 'gelado'],
   ],
   bebidas: [
-    ['Suco natural do dia', 'Feito na casa, sabores que mudam com a fruta da estação.', 'da casa'],
+    ['Sucos artesanais', 'Feitos na casa, sabores que mudam com a fruta da estação.', 'da casa'],
     ['Suco de laranja', 'Espremido na hora, pra acompanhar o prato.', 'natural'],
+    ['Caipirinha de morango', 'A citada nas avaliações, pra acompanhar sem pressa.', 'da casa'],
     ['Refrigerante lata', 'Gelado, nos sabores clássicos.', 'gelado'],
     ['Água mineral', 'Com ou sem gás, garrafinha gelada.', 'gelado'],
     ['Água de coco', 'Leve e gelada, pra equilibrar o almoço.', 'natural'],
-    ['Chá gelado', 'Refrescante, servido bem gelado.', 'gelado'],
-    ['Café expresso', 'Pra fechar o almoço do jeito certo.', 'pra fechar'],
+    ['Cappuccino de cortesia', 'Café, cappuccino e chás por conta da casa na saída.', 'cortesia'],
   ],
 };
 const pratosEl = $('#pratos');
