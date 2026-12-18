@@ -27,7 +27,10 @@
   --ease:cubic-bezier(.22,.61,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+/* scroll-behavior NUNCA smooth aqui: quebra a medição do pin do
+   ScrollTrigger no resize (start calculado errado = filmstrip sobre o
+   hero). Âncoras suaves são feitas via JS (scrollIntoView). */
+html{scroll-behavior:auto;-webkit-text-size-adjust:100%}
 body{font-family:var(--sans);color:var(--tinta);background:var(--noite);line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 img{max-width:100%;display:block}
 a{color:inherit}

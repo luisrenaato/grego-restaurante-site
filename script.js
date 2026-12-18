@@ -21,6 +21,14 @@ hamb.addEventListener('click', () => {
 $$('#menu a').forEach(a => a.addEventListener('click', () => {
   menu.classList.remove('aberto'); hamb.setAttribute('aria-expanded', false); document.body.style.overflow = '';
 }));
+/* âncoras suaves via JS (scroll-behavior:smooth no CSS quebra o pin) */
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const alvo = document.getElementById(a.getAttribute('href').slice(1));
+  if (!alvo) return;
+  e.preventDefault();
+  alvo.scrollIntoView({ behavior: reduzMovimento ? 'auto' : 'smooth' });
+  history.replaceState(null, '', a.getAttribute('href'));
+}));
 /* girar/redimensionar pra desktop com menu aberto não pode travar o scroll */
 matchMedia('(min-width: 861px)').addEventListener('change', e => {
   if (e.matches && menu.classList.contains('aberto')) {
@@ -79,12 +87,30 @@ if (!animar || window.__gregoSemIntro) {
 }
 
 if (animar) {
+  /* resize/orientação: recalcula pins e scrubs quando a LARGURA muda
+     (arrastar a janela, girar o aparelho, cruzar breakpoint). Sem isso o
+     pin-spacer do filmstrip fica com medidas da largura antiga e a seção
+     sobrepõe o hero ao voltar ao tamanho original. Altura sozinha (barra
+     do navegador mobile) não dispara: ignoreMobileResize continua ligado. */
+  let larguraAnterior = innerWidth, refreshTimer;
+  const agendaRefresh = () => {
+    if (innerWidth === larguraAnterior) return;
+    larguraAnterior = innerWidth;
+    clearTimeout(refreshTimer);
+    refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 160);
+  };
+  addEventListener('resize', agendaRefresh, { passive: true });
+  addEventListener('orientationchange', () => setTimeout(() => { larguraAnterior = -1; agendaRefresh(); }, 250));
+
   /* ---------- hero: paralaxe em camadas ao rolar ---------- */
-  const heroST = { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true };
-  gsap.to('.q1', { yPercent: -14, ease: 'none', scrollTrigger: heroST });
-  gsap.to('.q2', { yPercent: 22, ease: 'none', scrollTrigger: heroST });
-  gsap.to('.q3', { yPercent: -45, ease: 'none', scrollTrigger: heroST });
-  gsap.to('.hero-conteudo', { y: -70, opacity: .15, ease: 'none', scrollTrigger: heroST });
+  const heroST = { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true };
+  /* fromTo explícito: com gsap.to + invalidateOnRefresh, um refresh feito
+     com o hero já rolado regravava o valor inicial alterado (opacidade .15)
+     e o hero nunca voltava ao normal no topo */
+  gsap.fromTo('.q1', { yPercent: 0 }, { yPercent: -14, ease: 'none', scrollTrigger: heroST });
+  gsap.fromTo('.q2', { yPercent: 0 }, { yPercent: 22, ease: 'none', scrollTrigger: heroST });
+  gsap.fromTo('.q3', { yPercent: 0 }, { yPercent: -45, ease: 'none', scrollTrigger: heroST });
+  gsap.fromTo('.hero-conteudo', { y: 0, opacity: 1 }, { y: -70, opacity: .15, ease: 'none', scrollTrigger: heroST });
 
   /* ---------- faixa que acelera com a rolagem ---------- */
   const mq = gsap.to('.marquee-trilho', { xPercent: -50, duration: 32, ease: 'none', repeat: -1 });
@@ -114,8 +140,8 @@ if (animar) {
 
   /* ---------- história: foto abre como cortina + paralaxe ---------- */
   gsap.from('.historia-foto', { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.6, ease: 'power4.inOut', scrollTrigger: { trigger: '.historia-foto', start: 'top 80%', once: true } });
-  gsap.fromTo('.historia-foto img', { scale: 1.3, yPercent: -7 }, { scale: 1.3, yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.historia-foto', start: 'top bottom', end: 'bottom top', scrub: true } });
-  gsap.to('.historia-numero', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '#historia', start: 'top bottom', end: 'bottom top', scrub: true } });
+  gsap.fromTo('.historia-foto img', { scale: 1.3, yPercent: -7 }, { scale: 1.3, yPercent: 7, ease: 'none', scrollTrigger: { trigger: '.historia-foto', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
+  gsap.fromTo('.historia-numero', { yPercent: 0 }, { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '#historia', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } });
 
   gsap.from('.mapa', { clipPath: 'inset(0% 0% 0% 100%)', duration: 1.5, ease: 'power4.inOut', scrollTrigger: { trigger: '.mapa', start: 'top 85%', once: true } });
   gsap.from('.rodape-nome', { yPercent: 40, opacity: 0, duration: 1.6, ease: 'power4.out', scrollTrigger: { trigger: '.rodape', start: 'top 80%', once: true } });
@@ -125,36 +151,62 @@ if (animar) {
   mm.add('(min-width: 900px) and (min-height: 560px)', () => {
     const sec = $('.filme'), trilho = $('#filmeTrilho'), cenas = $$('.cena', trilho).filter(c => $('.cena-n', c));
     sec.classList.add('modo-h');
-    const dist = () => trilho.scrollWidth - innerWidth;
-    const anim = gsap.to(trilho, {
+    const dist = () => Math.max(0, trilho.scrollWidth - innerWidth);
+    const atualizaHud = progresso => {
+      let melhor = 0, menor = 1e9;
+      cenas.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth / 2); if (d < menor) { menor = d; melhor = i; } });
+      $('#filmeContador').textContent = `0${melhor + 1} / 0${cenas.length}`;
+      $('#filmeBarra').style.transform = `scaleX(${progresso})`;
+    };
+    /* scrub sem atraso (true, não .9): com catch-up, voltar ao topo logo
+       depois de um resize deixava o pin fixo sobre o hero até o tween
+       alcançar o scroll — era a sobreposição fotografada */
+    const anim = gsap.fromTo(trilho, { x: 0 }, {
       x: () => -dist(), ease: 'none',
       scrollTrigger: {
-        trigger: sec, pin: true, scrub: .9, start: 'top top', end: () => '+=' + dist(), invalidateOnRefresh: true, anticipatePin: 1,
-        onUpdate(self) {
-          let melhor = 0, menor = 1e9;
-          cenas.forEach((c, i) => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth / 2); if (d < menor) { menor = d; melhor = i; } });
-          $('#filmeContador').textContent = `0${melhor + 1} / 0${cenas.length}`;
-          $('#filmeBarra').style.transform = `scaleX(${self.progress})`;
-        }
+        trigger: sec, pin: true, pinSpacing: true, scrub: true, start: 'top top', end: () => '+=' + dist(),
+        invalidateOnRefresh: true, anticipatePin: 1,
+        onUpdate: self => atualizaHud(self.progress),
+        /* depois de qualquer resize/refresh o HUD reflete a posição real,
+           nunca o contador/barra da largura anterior */
+        onRefresh: self => atualizaHud(self.progress),
       }
     });
     cenas.forEach(c => {
       const img = $('img', c);
       gsap.set(img, { scale: 1.22 });
-      gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: { trigger: c, containerAnimation: anim, start: 'left right', end: 'right left', scrub: true } });
+      gsap.fromTo(img, { xPercent: -7 }, { xPercent: 7, ease: 'none', scrollTrigger: { trigger: c, containerAnimation: anim, start: 'left right', end: 'right left', scrub: true, invalidateOnRefresh: true } });
       gsap.from($('.quadro-f', c), { clipPath: 'inset(0% 100% 0% 0%)', duration: 1.2, ease: 'power4.inOut', scrollTrigger: { trigger: c, containerAnimation: anim, start: 'left 85%', once: true } });
-      gsap.from($$('.cena-texto > *', c), { opacity: 0, x: 50, duration: 1, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: c, containerAnimation: anim, start: 'left 55%', once: true } });
+      const textos = $$('.cena-texto > *', c);
+      if (textos.length) gsap.from(textos, { opacity: 0, x: 50, duration: 1, stagger: .1, ease: 'power3.out', scrollTrigger: { trigger: c, containerAnimation: anim, start: 'left 55%', once: true } });
     });
     gsap.from('.cena-fim > div > *', { opacity: 0, y: 30, duration: 1, stagger: .12, scrollTrigger: { trigger: '.cena-fim', containerAnimation: anim, start: 'left 70%', once: true } });
-    return () => sec.classList.remove('modo-h');
+    /* cleanup ao sair do breakpoint: nada de spacer órfão, transform
+       residual no trilho/imagens nem HUD velho esperando o próximo modo */
+    return () => {
+      sec.classList.remove('modo-h');
+      gsap.set(trilho, { clearProps: 'transform' });
+      $$('.cena img, .cena .quadro-f, .cena-texto > *, .cena-fim > div > *', sec)
+        .forEach(el => gsap.set(el, { clearProps: 'transform,opacity,clipPath' }));
+      $('#filmeContador').textContent = `01 / 0${cenas.length}`;
+      $('#filmeBarra').style.transform = 'scaleX(0)';
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
   });
   mm.add('(max-width: 899px), (max-height: 559px)', () => {
+    const sec = $('.filme');
     $$('.cena').forEach(c => {
       const f = $('.quadro-f', c);
       if (f) gsap.from(f, { clipPath: 'inset(100% 0% 0% 0%)', duration: 1.3, ease: 'power4.inOut', scrollTrigger: { trigger: c, start: 'top 82%', once: true } });
-      gsap.from($$('.cena-texto > *', c), { opacity: 0, y: 30, duration: 1, stagger: .1, scrollTrigger: { trigger: c, start: 'top 70%', once: true } });
+      const textos = $$('.cena-texto > *', c);
+      if (textos.length) gsap.from(textos, { opacity: 0, y: 30, duration: 1, stagger: .1, scrollTrigger: { trigger: c, start: 'top 70%', once: true } });
     });
     gsap.from('.cena-fim > div > *', { opacity: 0, y: 30, duration: 1, stagger: .12, scrollTrigger: { trigger: '.cena-fim', start: 'top 85%', once: true } });
+    return () => {
+      $$('.cena img, .cena .quadro-f, .cena-texto > *, .cena-fim > div > *', sec)
+        .forEach(el => gsap.set(el, { clearProps: 'transform,opacity,clipPath' }));
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
   });
 
   /* ---------- cursor de cinema (só mouse) ---------- */
@@ -462,7 +514,7 @@ atualizaSacola();
   const cols = $$('.gal-col');
   if (animar && cols.length) {
     const desloca = [-70, 50, -120];
-    cols.forEach((col, i) => gsap.to(col, { y: desloca[i] || 0, ease: 'none', scrollTrigger: { trigger: '#galeria', start: 'top bottom', end: 'bottom top', scrub: true } }));
+    cols.forEach((col, i) => gsap.fromTo(col, { y: 0 }, { y: desloca[i] || 0, ease: 'none', scrollTrigger: { trigger: '#galeria', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true } }));
     ScrollTrigger.batch('.galeria button', {
       start: 'top 94%', once: true,
       onEnter: els => gsap.from(els, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1.3, stagger: .1, ease: 'power4.inOut' })
