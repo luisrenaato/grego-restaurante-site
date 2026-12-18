@@ -30,7 +30,7 @@ $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
   history.replaceState(null, '', a.getAttribute('href'));
 }));
 /* girar/redimensionar pra desktop com menu aberto não pode travar o scroll */
-matchMedia('(min-width: 861px)').addEventListener('change', e => {
+matchMedia('(min-width: 1121px)').addEventListener('change', e => {
   if (e.matches && menu.classList.contains('aberto')) {
     menu.classList.remove('aberto'); hamb.setAttribute('aria-expanded', false);
     hamb.setAttribute('aria-label', 'Abrir menu'); document.body.style.overflow = '';
@@ -263,6 +263,15 @@ const CARDAPIO = {
     ['Bombons recheados', 'Pra levar o gostinho pra tarde.', 'caseiro'],
     ['Tortas', 'Fatias generosas na vitrine de sobremesas.', 'caseiro'],
     ['Sorvetes e picolés', 'O final gelado que a criançada pede.', 'gelado'],
+  ],
+  bebidas: [
+    ['Suco natural do dia', 'Feito na casa, sabores que mudam com a fruta da estação.', 'da casa'],
+    ['Suco de laranja', 'Espremido na hora, pra acompanhar o prato.', 'natural'],
+    ['Refrigerante lata', 'Gelado, nos sabores clássicos.', 'gelado'],
+    ['Água mineral', 'Com ou sem gás, garrafinha gelada.', 'gelado'],
+    ['Água de coco', 'Leve e gelada, pra equilibrar o almoço.', 'natural'],
+    ['Chá gelado', 'Refrescante, servido bem gelado.', 'gelado'],
+    ['Café expresso', 'Pra fechar o almoço do jeito certo.', 'pra fechar'],
   ],
 };
 const pratosEl = $('#pratos');
