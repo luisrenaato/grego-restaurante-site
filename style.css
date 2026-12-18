@@ -524,3 +524,5 @@ body.sacola-aberta{overflow:hidden}
   .visite .hero-ctas{flex-wrap:wrap}
   .visite .hero-ctas .btn{flex:1 1 auto;justify-content:center}
 }
+
+.btn-wpp svg{flex:none}
