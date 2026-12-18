@@ -79,7 +79,7 @@ h1,h2,h3{font-family:var(--display);font-weight:500;line-height:.98;letter-spaci
 .secao-noite .placeholder{background:rgba(255,255,255,.08);border-color:var(--brasa);color:#fff}
 
 /* ===== cortina de abertura ===== */
-.cortina{position:fixed;inset:0;z-index:400;display:grid;place-items:center}
+.cortina{position:fixed;inset:0;z-index:400;display:grid;place-items:center;pointer-events:none}
 .cortina-lado{position:absolute;top:0;bottom:0;width:50.2%;background:var(--noite)}
 .cortina-e{left:0;border-right:1px solid rgba(235,162,75,.35)}
 .cortina-d{right:0}
@@ -117,7 +117,7 @@ h1,h2,h3{font-family:var(--display);font-weight:500;line-height:.98;letter-spaci
   radial-gradient(40vw 30vw at 70% 78%,rgba(235,162,75,.16),transparent 70%),
   linear-gradient(180deg,rgba(8,15,46,0),var(--noite) 96%)}
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 18vw rgba(0,0,0,.55)}
-.barra-cine{position:absolute;left:0;right:0;height:13vh;background:#000;z-index:5;display:none}
+.barra-cine{position:absolute;left:0;right:0;height:13vh;background:#000;z-index:5;display:none;pointer-events:none}
 .com-cine .barra-cine{display:block}
 .barra-cine-t{top:0}.barra-cine-b{bottom:0}
 .hero-palco{position:absolute;inset:0;pointer-events:none}
@@ -147,7 +147,7 @@ h1,h2,h3{font-family:var(--display);font-weight:500;line-height:.98;letter-spaci
 .marquee{background:var(--marinho);color:#fff;overflow:hidden;padding:1rem 0;font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(1.3rem,2.6vw,2rem);border-block:1px solid rgba(255,255,255,.12)}
 .marquee-trilho{display:flex;width:max-content}
 .marquee span{white-space:nowrap}
-.marquee .mq-sep{display:inline-block;width:.92em;height:.72em;margin:0 .18em;vertical-align:-.06em;opacity:.92}
+.marquee .mq-sep{display:inline-block;width:.98em;height:.78em;margin:0 .2em;vertical-align:-.09em;opacity:.95}
 
 /* ===== filmstrip ===== */
 .filme{background:var(--noite);color:#fff;position:relative;overflow:hidden}
@@ -280,6 +280,19 @@ address{font-style:normal;font-weight:500;color:#fff}
 .flutuante{position:fixed;right:1.1rem;bottom:1.1rem;z-index:75;display:flex;align-items:center;gap:.45rem;background:var(--brasa);color:var(--noite);text-decoration:none;font-weight:800;
   padding:.85rem 1.3rem;border-radius:999px;box-shadow:0 14px 32px rgba(0,0,0,.4);transition:transform .3s var(--ease)}
 .flutuante:hover{transform:translateY(-3px) scale(1.03)}
+/* telefone de fio: base parada, monofone treme/pula e volta pra base */
+.tel-fio{width:1.55em;height:1.26em;flex:none;pointer-events:none;overflow:visible}
+.tel-fio .monofone{transform-box:fill-box;transform-origin:50% 92%;animation:monofone-toca 2.8s ease-in-out infinite}
+@keyframes monofone-toca{
+  0%,52%,84%,100%{transform:translateY(0) rotate(0)}
+  56%{transform:translateY(-2.6px) rotate(-4deg)}
+  60%{transform:translateY(-3.2px) rotate(4deg)}
+  64%{transform:translateY(-2.6px) rotate(-4deg)}
+  68%{transform:translateY(-3.2px) rotate(3deg)}
+  72%{transform:translateY(-1.2px) rotate(-1.5deg)}
+  76%{transform:translateY(0) rotate(0)}
+  79%{transform:translateY(-.8px) rotate(0)}
+}
 
 /* lightbox */
 .lightbox{border:0;padding:0;background:rgba(8,15,46,.97);width:100vw;height:100dvh;max-width:none;max-height:none}
